@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Log In — SimpleShop</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="container">
+    <h1 class="page-title" style="text-align:center;">Log in</h1>
+
+    <div class="form-card">
+      <div id="form-alert"></div>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" required>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" required>
+        </div>
+        <button type="submit" class="btn btn-block" id="submit-btn">Log In</button>
+      </form>
+      <p class="form-note">Don't have an account? <a href="/register.html">Sign up</a></p>
+    </div>
+  </main>
+
+  <footer class="site-footer">SimpleShop demo store — built with Express &amp; SQLite</footer>
+
+  <script src="/js/main.js"></script>
+  <script>
+    if (isLoggedIn()) window.location.href = '/index.html';
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const alertBox = document.getElementById('form-alert');
+      const btn = document.getElementById('submit-btn');
+      alertBox.innerHTML = '';
+      btn.disabled = true;
+      btn.textContent = 'Logging in...';
+
+      try {
+        const { token, user } = await apiFetch('/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: document.getElementById('email').value.trim(),
+            password: document.getElementById('password').value,
+          }),
+        });
+        setSession(token, user);
+        const next = qs('next') || '/index.html';
+        window.location.href = next;
+      } catch (err) {
+        alertBox.innerHTML = `<div class="alert alert-error">${escapeHtml(err.message)}</div>`;
+        btn.disabled = false;
+        btn.textContent = 'Log In';
+      }
+    });
+  </script>
+</body>
+</html>

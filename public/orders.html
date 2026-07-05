@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Orders — SimpleShop</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="container">
+    <h1 class="page-title">My Orders</h1>
+    <div id="orders-content"><p>Loading orders...</p></div>
+  </main>
+
+  <footer class="site-footer">SimpleShop demo store — built with Express &amp; SQLite</footer>
+
+  <script src="/js/main.js"></script>
+  <script>
+    async function loadOrders() {
+      const content = document.getElementById('orders-content');
+
+      if (!isLoggedIn()) {
+        content.innerHTML = `<div class="empty-state">Please <a href="/login.html?next=/orders.html">log in</a> to view your orders.</div>`;
+        return;
+      }
+
+      try {
+        const { orders } = await apiFetch('/orders');
+        const justPlaced = qs('justPlaced');
+
+        if (orders.length === 0) {
+          content.innerHTML = `<div class="empty-state">You haven't placed any orders yet. <a href="/index.html">Start shopping →</a></div>`;
+          return;
+        }
+
+        content.innerHTML =
+          (justPlaced ? `<div class="alert alert-success">Order #${escapeHtml(justPlaced)} placed successfully! Thank you for your purchase.</div>` : '') +
+          orders.map(order => `
+            <div class="order-card">
+              <div class="order-card-header">
+                <div>
+                  <strong>Order #${order.id}</strong><br>
+                  <span style="color:var(--color-muted); font-size:0.85rem;">${new Date(order.created_at).toLocaleString()}</span>
+                </div>
+                <div style="text-align:right;">
+                  <span class="order-status">${escapeHtml(order.status)}</span><br>
+                  <strong>${formatPrice(order.total)}</strong>
+                </div>
+              </div>
+              ${order.items.map(item => `
+                <div class="order-item-row">
+                  <span>${escapeHtml(item.product_name)} × ${item.quantity}</span>
+                  <span>${formatPrice(item.price * item.quantity)}</span>
+                </div>
+              `).join('')}
+              <div style="margin-top:10px; font-size:0.85rem; color:var(--color-muted);">
+                Shipping to: ${escapeHtml(order.shipping_name)} — ${escapeHtml(order.shipping_address)}
+              </div>
+            </div>
+          `).join('');
+      } catch (err) {
+        content.innerHTML = `<div class="alert alert-error">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    loadOrders();
+  </script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SimpleShop — Shop</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="container">
+    <h1 class="page-title">All Products</h1>
+
+    <div class="filters-bar">
+      <input type="text" id="search-input" placeholder="Search products...">
+      <select id="category-select">
+        <option value="">All categories</option>
+      </select>
+      <select id="sort-select">
+        <option value="newest">Newest</option>
+        <option value="price_asc">Price: Low to High</option>
+        <option value="price_desc">Price: High to Low</option>
+        <option value="name">Name: A–Z</option>
+      </select>
+    </div>
+
+    <div id="product-grid" class="product-grid">
+      <p>Loading products...</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">SimpleShop demo store — built with Express &amp; SQLite</footer>
+
+  <script src="/js/main.js"></script>
+  <script>
+    async function loadCategories() {
+      try {
+        const { categories } = await apiFetch('/products/categories');
+        const select = document.getElementById('category-select');
+        categories.forEach(cat => {
+          const opt = document.createElement('option');
+          opt.value = cat;
+          opt.textContent = cat;
+          select.appendChild(opt);
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function renderProducts(products) {
+      const grid = document.getElementById('product-grid');
+      if (products.length === 0) {
+        grid.innerHTML = '<div class="empty-state">No products match your search.</div>';
+        return;
+      }
+      grid.innerHTML = products.map(p => `
+        <a class="product-card" href="/product.html?id=${p.id}">
+          <img src="${p.image_url}" alt="${escapeHtml(p.name)}" loading="lazy">
+          <div class="product-card-body">
+            <span class="product-category">${escapeHtml(p.category)}</span>
+            <h3>${escapeHtml(p.name)}</h3>
+            <span class="product-price">${formatPrice(p.price)}</span>
+            <span class="stock-note ${p.stock <= 5 ? 'low' : ''}">
+              ${p.stock > 0 ? (p.stock <= 5 ? `Only ${p.stock} left` : 'In stock') : 'Out of stock'}
+            </span>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    async function loadProducts() {
+      const grid = document.getElementById('product-grid');
+      grid.innerHTML = '<p>Loading products...</p>';
+
+      const search = document.getElementById('search-input').value.trim();
+      const category = document.getElementById('category-select').value;
+      const sort = document.getElementById('sort-select').value;
+
+      const params = new URLSearchParams();
+      if (search) params.set('search', search);
+      if (category) params.set('category', category);
+      if (sort) params.set('sort', sort);
+
+      try {
+        const { products } = await apiFetch(`/products?${params.toString()}`);
+        renderProducts(products);
+      } catch (err) {
+        grid.innerHTML = `<div class="alert alert-error">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    let searchDebounce;
+    document.getElementById('search-input').addEventListener('input', () => {
+      clearTimeout(searchDebounce);
+      searchDebounce = setTimeout(loadProducts, 300);
+    });
+    document.getElementById('category-select').addEventListener('change', loadProducts);
+    document.getElementById('sort-select').addEventListener('change', loadProducts);
+
+    loadCategories();
+    loadProducts();
+  </script>
+</body>
+</html>

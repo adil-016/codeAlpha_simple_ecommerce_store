@@ -1,0 +1,7 @@
+node_modules/
+db/database.db
+db/database.db-shm
+db/database.db-wal
+.env
+public/uploads/products/*
+!public/uploads/products/.gitkeep

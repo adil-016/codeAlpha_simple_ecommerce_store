@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — SimpleShop</title>
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <header class="admin-header">
+    <span class="logo">🛠️ SimpleShop Admin</span>
+    <nav>
+      <a href="/index.html" target="_blank">View Store ↗</a>
+      <button id="logout-btn">Log out</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div id="access-check"></div>
+
+    <div id="dashboard-content" style="display:none;">
+      <div class="stat-cards" id="stat-cards"></div>
+
+      <div class="admin-tabs">
+        <button class="admin-tab active" data-tab="products">Products</button>
+        <button class="admin-tab" data-tab="orders">Orders</button>
+      </div>
+
+      <!-- PRODUCTS TAB -->
+      <div id="tab-products">
+        <div class="admin-toolbar">
+          <h2 style="margin:0;">Products</h2>
+          <button class="btn" id="add-product-btn">+ Add Product</button>
+        </div>
+        <div id="products-table-wrapper">
+          <p>Loading products...</p>
+        </div>
+      </div>
+
+      <!-- ORDERS TAB -->
+      <div id="tab-orders" style="display:none;">
+        <h2>All Orders</h2>
+        <div id="orders-list-wrapper">
+          <p>Loading orders...</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add/Edit Product Modal -->
+  <div class="modal-overlay" id="product-modal">
+    <div class="modal-box">
+      <h2 id="modal-title">Add Product</h2>
+      <div id="modal-alert"></div>
+      <form id="product-form">
+        <input type="hidden" id="product-id">
+        <div class="form-group">
+          <label for="product-name">Product name</label>
+          <input type="text" id="product-name" required>
+        </div>
+        <div class="form-group">
+          <label for="product-description">Description</label>
+          <textarea id="product-description" rows="3"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="product-price">Price ($)</label>
+            <input type="number" id="product-price" step="0.01" min="0" required>
+          </div>
+          <div class="form-group">
+            <label for="product-stock">Stock quantity</label>
+            <input type="number" id="product-stock" min="0" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="product-category">Category</label>
+          <input type="text" id="product-category" required placeholder="e.g. Electronics">
+        </div>
+
+        <div class="form-group">
+          <label for="product-image-file">Product photo (upload)</label>
+          <input type="file" id="product-image-file" accept="image/png, image/jpeg, image/webp, image/gif">
+          <img id="image-preview" class="image-preview" style="display:none;">
+        </div>
+        <div class="form-group">
+          <label for="product-image-url">...or paste an image URL instead</label>
+          <input type="text" id="product-image-url" placeholder="https://example.com/photo.jpg">
+        </div>
+
+        <div class="modal-actions">
+          <button type="submit" class="btn" id="save-product-btn">Save Product</button>
+          <button type="button" class="btn btn-secondary" id="cancel-modal-btn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/admin/js/admin.js"></script>
+</body>
+</html>

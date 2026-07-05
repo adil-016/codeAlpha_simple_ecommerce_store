@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Details — SimpleShop</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="container">
+    <div id="product-content">
+      <p>Loading product...</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">SimpleShop demo store — built with Express &amp; SQLite</footer>
+
+  <script src="/js/main.js"></script>
+  <script>
+    let currentProduct = null;
+
+    function changeQty(delta) {
+      const input = document.getElementById('qty-input');
+      let val = parseInt(input.value, 10) || 1;
+      val = Math.max(1, Math.min(currentProduct.stock, val + delta));
+      input.value = val;
+    }
+
+    function handleAddToCart() {
+      const qty = parseInt(document.getElementById('qty-input').value, 10) || 1;
+      addToCart(currentProduct, qty);
+      const msg = document.getElementById('add-confirm');
+      msg.textContent = `Added ${qty} × ${currentProduct.name} to your cart.`;
+      msg.style.display = 'block';
+      setTimeout(() => { msg.style.display = 'none'; }, 2500);
+    }
+
+    async function loadProduct() {
+      const id = qs('id');
+      const content = document.getElementById('product-content');
+
+      if (!id) {
+        content.innerHTML = '<div class="alert alert-error">No product specified.</div>';
+        return;
+      }
+
+      try {
+        const { product } = await apiFetch(`/products/${id}`);
+        currentProduct = product;
+
+        content.innerHTML = `
+          <div class="product-detail">
+            <img src="${product.image_url}" alt="${escapeHtml(product.name)}">
+            <div class="product-detail-info">
+              <span class="product-category">${escapeHtml(product.category)}</span>
+              <h1>${escapeHtml(product.name)}</h1>
+              <p class="product-price" style="font-size:1.4rem">${formatPrice(product.price)}</p>
+              <p>${escapeHtml(product.description || '')}</p>
+              <p class="stock-note ${product.stock <= 5 ? 'low' : ''}">
+                ${product.stock > 0 ? `${product.stock} in stock` : 'Out of stock'}
+              </p>
+
+              ${product.stock > 0 ? `
+                <div class="qty-selector">
+                  <button type="button" onclick="changeQty(-1)">−</button>
+                  <input type="number" id="qty-input" value="1" min="1" max="${product.stock}">
+                  <button type="button" onclick="changeQty(1)">+</button>
+                </div>
+                <button class="btn" onclick="handleAddToCart()">Add to Cart</button>
+                <p id="add-confirm" class="alert alert-success" style="display:none; margin-top:14px;"></p>
+              ` : `<button class="btn" disabled>Out of Stock</button>`}
+
+              <p style="margin-top:20px;"><a href="/index.html">&larr; Back to all products</a></p>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        content.innerHTML = `<div class="alert alert-error">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    loadProduct();
+  </script>
+</body>
+</html>
